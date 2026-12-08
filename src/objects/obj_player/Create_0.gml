@@ -2,6 +2,17 @@
 hsp = 0; 
 vsp = 0; 
 
+image_xscale = 0.5
+image_yscale = 0.5
+
+x = irandom_range(0, room_width)
+y = irandom_range(0, room_height)
+
+while (place_meeting(x, y, COLMAP_TILEMAP)){
+    x = irandom_range(0, room_width)
+    y = irandom_range(0, room_height)
+}
+
 #region Movement. 
 
 move_hsp = 0; 
@@ -35,6 +46,9 @@ dash_cd_timer = 0;
 
 hp_max = 10; 
 hp = hp_max; 
+
+radius = 8;
+shoot_cooldown = 0;
 
 knockback_hsp = 0;
 knockback_vsp = 0; 
@@ -74,3 +88,4 @@ get_damage = function(_damage, _dir = point_direction(other.x, other.y, x, y)) {
 }
 
 #endregion 
+
