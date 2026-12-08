@@ -23,18 +23,38 @@ function enemy_has_los(_px1, _py1, _px2, _py2) {
 
 // Проверяет, упрется ли объект с радиусом _radius в стену, если встанет в точку _nx, _ny
 function enemy_check_wall(_nx, _ny, _radius) {
-    var l = _nx - _radius;
-    var r = _nx + _radius;
-    var t = _ny - _radius;
-    var b = _ny + _radius;
-    
-    var tx1 = floor(l / COLMAP_TILE_SIZE);
-    var tx2 = floor(r / COLMAP_TILE_SIZE);
-    var ty1 = floor(t / COLMAP_TILE_SIZE);
-    var ty2 = floor(b / COLMAP_TILE_SIZE);
+    // Вычисляем, в какие тайлы упирается наш хитбокс
+    var tx1 = floor((_nx - _radius) / COLMAP_TILE_SIZE);
+    var tx2 = floor((_nx + _radius) / COLMAP_TILE_SIZE);
+    var ty1 = floor((_ny - _radius) / COLMAP_TILE_SIZE);
+    var ty2 = floor((_ny + _radius) / COLMAP_TILE_SIZE);
 
-    return (tilemap_get(COLMAP_TILEMAP, tx1, ty1) == 1 || 
-            tilemap_get(COLMAP_TILEMAP, tx2, ty1) == 1 || 
-            tilemap_get(COLMAP_TILEMAP, tx1, ty2) == 1 || 
-            tilemap_get(COLMAP_TILEMAP, tx2, ty2) == 1);
+    // Проверяем все тайлы в этом диапазоне
+    for (var tx = tx1; tx <= tx2; tx++) {
+        for (var ty = ty1; ty <= ty2; ty++) {
+            if (tilemap_get(COLMAP_TILEMAP, tx, ty) == 1) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Проверяет, свободна ли точка для врага (нет ли там стен или других врагов)
+function enemy_can_move_to(_nx, _ny, _radius, _me) {
+    // 1. Проверка стен
+    if (enemy_check_wall(_nx, _ny, _radius)) return false;
+    
+    // 2. Проверка других врагов
+    for (var i = 0; i < array_length(global.__enemies); i++) {
+        var e = global.__enemies[i];
+        // Пропускаем самого себя и мертвых врагов
+        if (e == _me || !e.alive) continue;
+        
+        // Если дистанция меньше суммы радиусов (минус 2 пикселя для легкого касания)
+        if (point_distance(_nx, _ny, e.x, e.y) < (_radius + e.radius - 2)) {
+            return false;
+        }
+    }
+    return true;
 }

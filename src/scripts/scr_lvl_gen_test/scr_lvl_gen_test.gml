@@ -95,7 +95,7 @@ function drunkard_walk_clear_region(_x1, _y1, _x2, _y2) {
 
     // кисть, число проходов и длина шага масштабируются под размер листа,
     // чтобы комната заполняла лист независимо от его размера
-    var radius = clamp(min(w, h) div 1, 2, 10);
+    var radius = clamp(min(w, h) div 2.2, 2, 10);
     var min_x  = _x1 + radius;
     var max_x  = _x2 - radius;
     var min_y  = _y1 + radius;
