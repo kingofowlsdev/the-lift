@@ -99,3 +99,16 @@ if (place_meeting(x, y + vsp, solid_stuffs)) {
 y += vsp; 
 
 #endregion 
+
+
+#region Shooting
+
+if (shoot_cooldown > 0) shoot_cooldown--;
+
+if (mouse_check_button_pressed(mb_left) && shoot_cooldown <= 0) {
+    var dir = point_direction(x, y, mouse_x, mouse_y);
+    array_push(global.__bullets, new Bullet(x, y, dir, 12, 10, "player", global.__spr_bullet_player));
+    shoot_cooldown = 10; // Задержка (в кадрах)
+}
+
+#endregion
